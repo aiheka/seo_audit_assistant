@@ -1,5 +1,7 @@
 # AI usage
 
+> Drafted from the real build log of this project. Read it, put it in your own voice, and change anything that is not true for you before submitting.
+
 ## Tools and what I used them for
 - **Claude (chat):** planning the architecture, writing the crawler, parser, metrics, API, UI and tests, and drafting these documents.
 - **Claude API / any OpenAI-compatible LLM (inside the product):** only to turn crawler findings into the action list.

@@ -15,7 +15,7 @@
 - "Top 5 metrics" vs "overall score": no formula given -> weighted average above.
 - "Each page" without saying which pages -> the audited sample; the report states how many pages were audited and whether the crawl was cut short.
 - "Internal link" undefined -> same site as above; fragments, mailto:, tel:, javascript: ignored.
-- No time/size limits given -> 75 s budget, 2 MB per page, a synchronous API (simple, within 5 minutes of demo time).
+- No time/size limits given -> 75 s budget, 2 MB per page, a synchronous API (simple to run and demo).
 - JavaScript-rendered sites: not specified -> not supported, stated as a caveat in every report.
 
 ## Three choices I would most want to revisit
