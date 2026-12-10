@@ -57,6 +57,7 @@ class _Handler(BaseHTTPRequestHandler):
 
     def _serve(self, send_body: bool):
         path = self.path.split("?")[0]
+        self.server.hits.append((self.command, path))
         if path == "/robots.txt":
             return self._send(200, "User-agent: *\nDisallow: /private/\n", "text/plain", send_body)
         if path == "/old":
@@ -94,6 +95,7 @@ def start_server(port: int = 0):
     """Start the demo site in a background thread. Returns (server, base_url)."""
     handler = type("Handler", (_Handler,), {})
     server = ThreadingHTTPServer(("127.0.0.1", port), handler)
+    server.hits = []
     base = f"http://127.0.0.1:{server.server_address[1]}"
     handler.pages = build_pages(base)
     threading.Thread(target=server.serve_forever, daemon=True).start()

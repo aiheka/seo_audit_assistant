@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEO Audit Assistant</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--ink:#18202e;--mute:#5d6b82;--line:#e2e7f0;--accent:#3b5bdb;--accent-ink:#fff;
+--pass:#12805c;--pass-bg:#e3f6ee;--warn:#9a6700;--warn-bg:#fff4d6;--fail:#c2362b;--fail-bg:#fde8e6;--track:#e8ecf4}
+@media (prefers-color-scheme:dark){:root{--bg:#0f141c;--card:#171e29;--ink:#e8edf5;--mute:#98a5ba;--line:#2a3442;--accent:#7c9bff;--accent-ink:#0f141c;
+--pass:#4cc79a;--pass-bg:#12312a;--warn:#f0b84a;--warn-bg:#3a2f12;--fail:#ff8a80;--fail-bg:#3b1b19;--track:#263041}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:19px;margin:28px 0 12px}h3{font-size:16px;margin:0}
+.sub{color:var(--mute);margin:0 0 22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+form{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:end}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+input[type=url],input[type=text],select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit}
+button.primary{padding:11px 22px;border:0;border-radius:9px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:600;cursor:pointer}
+button.primary:disabled{opacity:.55;cursor:wait}
+button.ghost{padding:8px 14px;border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--ink);font:inherit;cursor:pointer}
+.opts{grid-column:1/-1;display:flex;gap:18px;flex-wrap:wrap;align-items:center;color:var(--mute);font-size:14px}
+.opts label{display:inline-flex;gap:6px;align-items:center;margin:0;color:var(--mute)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media(max-width:720px){form{grid-template-columns:1fr}}
+.loading{display:flex;gap:14px;align-items:center;margin-top:18px}
+.spin{width:22px;height:22px;border:3px solid var(--track);border-top-color:var(--accent);border-radius:50%;animation:s 0.9s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+.error{margin-top:18px;border-color:var(--fail);background:var(--fail-bg);color:var(--fail)}
+.hidden{display:none}
+.summary{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.ring{position:relative;width:132px;height:132px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .n{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .n b{font-size:34px;line-height:1}.ring .n span{color:var(--mute);font-size:13px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chip{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:13px;color:var(--mute)}
+.banner{margin-top:14px;padding:10px 14px;border-radius:10px;background:var(--warn-bg);color:var(--warn);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.mhead{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.badge{font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;white-space:nowrap}
+.b-pass{background:var(--pass-bg);color:var(--pass)}.b-warn{background:var(--warn-bg);color:var(--warn)}.b-fail{background:var(--fail-bg);color:var(--fail)}
+.bar{height:8px;background:var(--track);border-radius:99px;margin:12px 0 8px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px}
+.f-pass{background:var(--pass)}.f-warn{background:var(--warn)}.f-fail{background:var(--fail)}
+.score{font-size:24px;font-weight:700}.muted{color:var(--mute)}.small{font-size:13px}
+details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:14px}
+.explain p{margin:8px 0}.tablewrap{overflow:auto;max-height:340px;border:1px solid var(--line);border-radius:10px;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{position:sticky;top:0;background:var(--card);color:var(--mute);font-weight:600}
+td.url{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ok{color:var(--pass)}.bad{color:var(--fail);font-weight:600}
+.tag{display:inline-block;margin:1px 3px 1px 0;padding:0 7px;border-radius:6px;background:var(--fail-bg);color:var(--fail);font-size:12px}
+.actions{display:grid;gap:10px;padding:0;list-style:none;margin:0}
+.action{display:flex;gap:14px}
+.num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-weight:700}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.pill{font-size:12px;padding:1px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+footer{margin-top:40px;color:var(--mute);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+  <h1>SEO Audit Assistant</h1>
+  <p class="sub">Enter a website. We crawl it and report five SEO metrics, an overall score, and what to fix first.</p>
+
+  <section class="card">
+    <form id="form" novalidate>
+      <div><label for="url">Website URL</label>
+        <input id="url" type="url" inputmode="url" placeholder="https://example.com" autocomplete="url" required></div>
+      <div><label for="pages">Pages to audit</label>
+        <select id="pages"><option>10</option><option selected>20</option><option>30</option><option>50</option></select></div>
+      <button class="primary" id="go" type="submit">Run audit</button>
+      <div class="opts">
+        <label><input type="checkbox" id="llm" checked> Write the action list with AI (falls back to rules if unavailable)</label>
+      </div>
+    </form>
+    <div id="loading" class="loading hidden" role="status" aria-live="polite">
+      <div class="spin"></div>
+      <div><b>Auditing… <span id="elapsed">0</span>s</b><br>
+        <span class="muted small">Crawling pages and checking every internal link. This usually takes 20 to 60 seconds.</span></div>
+    </div>
+    <div id="error" class="card error hidden" role="alert"></div>
+  </section>
+
+  <div id="results" class="hidden"></div>
+  <footer>Metric values and the score come from our crawler. An AI model only writes the action list and never sees page content.</footer>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const path = u => { try { const p = new URL(u); return p.pathname + p.search || "/"; } catch { return u; } };
+const LABEL = {title_missing:"no title",title_too_short:"title too short",title_too_long:"title too long",
+  meta_description_missing:"no description",meta_description_too_short:"description too short",meta_description_too_long:"description too long",
+  h1_missing:"no H1",h1_multiple:"several H1s",h1_empty:"empty H1",heading_level_skipped:"skipped heading level",
+  no_structured_data:"no structured data",invalid_json_ld:"invalid JSON-LD",noindex:"noindex",canonical_missing:"no canonical",
+  canonical_invalid:"empty canonical",canonical_other_domain:"canonical → other domain",canonical_multiple:"several canonicals"};
+const tags = list => list.length ? list.map(i => `<span class="tag">${esc(LABEL[i] || i)}</span>`).join("") : '<span class="ok">✓ ok</span>';
+const link = u => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="${esc(u)}">${esc(path(u))}</a>`;
+const sorted = rows => [...rows].sort((a, b) => (a.passed === b.passed ? 0 : a.passed ? 1 : -1));
+
+function table(head, rows) {
+  return `<div class="tablewrap"><table><thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+}
+const len = (n, lo, hi) => `<span class="${n >= lo && n <= hi ? "ok" : "bad"}">${n}</span>`;
+
+const DETAIL = {
+  title_meta: rows => table(["Page","Title (30–60)","Description (70–160)","Issues"], sorted(rows).map(r =>
+    `<tr><td class="url">${link(r.url)}</td><td>${len(r.title_length,30,60)}<div class="muted small">${esc((r.title||"—").slice(0,70))}</div></td>
+     <td>${len(r.meta_description_length,70,160)}</td><td>${tags(r.issues)}</td></tr>`)),
+  broken_links: rows => rows.length ? table(["Broken link","Status","Found on"], rows.map(r =>
+    `<tr><td class="url">${link(r.broken_url)}</td><td class="bad">${esc(r.status ?? r.error)}</td>
+     <td>${r.found_on.slice(0,3).map(link).join("<br>")}${r.found_on_count > 3 ? `<div class="muted small">+${r.found_on_count-3} more pages</div>` : ""}</td></tr>`))
+    : '<p class="ok">✓ No broken internal links.</p>',
+  headings: rows => table(["Page","H1","H1s","Issues"], sorted(rows).map(r =>
+    `<tr><td class="url">${link(r.url)}</td><td>${esc((r.h1||"—").slice(0,60))}</td><td>${r.h1_count}</td><td>${tags(r.issues)}</td></tr>`)),
+  structured_data: rows => table(["Page","Schema types","Issues"], sorted(rows).map(r =>
+    `<tr><td class="url">${link(r.url)}</td><td>${esc(r.types.join(", ") || "—")}</td><td>${tags(r.issues)}</td></tr>`)),
+  indexability: rows => table(["Page","Canonical","Issues"], sorted(rows).map(r =>
+    `<tr><td class="url">${link(r.url)}</td><td class="url">${r.canonical ? link(r.canonical) : "—"}${r.note ? `<div class="muted small">consolidated to another page</div>` : ""}</td><td>${tags(r.issues)}</td></tr>`)),
+};
+
+function ring(score, status) {
+  const r = 56, c = 2 * Math.PI * r, color = `var(--${status})`;
+  return `<div class="ring"><svg width="132" height="132" viewBox="0 0 132 132" aria-hidden="true">
+    <circle cx="66" cy="66" r="${r}" fill="none" stroke="var(--track)" stroke-width="12"/>
+    <circle cx="66" cy="66" r="${r}" fill="none" stroke="${color}" stroke-width="12" stroke-linecap="round"
+      stroke-dasharray="${c * score / 100} ${c}"/></svg>
+    <div class="n"><b>${score}</b><span>out of 100</span></div></div>`;
+}
+const statusOf = s => s >= 80 ? "pass" : s >= 60 ? "warn" : "fail";
+const WORD = {pass: "Pass", warn: "Needs work", fail: "Fail"};
+
+function render(a) {
+  const o = a.overall, c = a.crawl, st = statusOf(o.score);
+  const metrics = Object.values(a.metrics);
+  const cards = metrics.map(m => `
+    <article class="card">
+      <div class="mhead"><h3>${esc(m.name)}${m.mandatory ? ' <span class="pill">required</span>' : ""}</h3>
+        <span class="badge b-${m.status}">${WORD[m.status]}</span></div>
+      <div class="score">${m.score}<span class="muted small"> / 100 · weight ${m.weight}%</span></div>
+      <div class="bar"><i class="f-${m.status}" style="width:${m.score}%"></i></div>
+      <div class="small">${esc(m.summary)}</div>
+      <details class="explain"><summary>Why it matters &amp; how it is measured</summary>
+        <p><b>Why:</b> ${esc(m.why_it_matters)}</p><p><b>How measured:</b> ${esc(m.how_measured)}</p><p><b>Good vs bad:</b> ${esc(m.good_vs_bad)}</p></details>
+      <details><summary>Details (${m.key === "broken_links" ? m.details.length + " broken" : m.details.length + " pages"})</summary>${DETAIL[m.key](m.details)}</details>
+    </article>`).join("");
+  const al = a.action_list;
+  const actions = al.items.length ? al.items.map(i => `
+    <li class="card action"><div class="num">${i.priority}</div><div>
+      <b>${esc(i.action)}</b><div class="muted small">${esc(i.why)}</div>
+      <div class="meta"><span class="pill">${esc(a.metrics[i.metric].name)}</span><span class="pill">effort: ${esc(i.effort)}</span></div></div></li>`).join("")
+    : '<li class="card">🎉 Nothing to fix this week.</li>';
+  const caveats = a.caveats.filter(x => x.startsWith("Partial")).map(x => `<div class="banner">${esc(x)}</div>`).join("");
+  $("results").innerHTML = `
+    <section class="card" style="margin-top:20px"><div class="summary">${ring(o.score, st)}
+      <div><div class="muted small">Overall SEO score · grade ${o.grade}</div>
+        <h2 style="margin:2px 0">${esc(new URL(a.final_url).host)}</h2>
+        <div class="chips"><span class="chip">${c.pages_audited} pages audited</span>
+          <span class="chip">${c.internal_links_checked} links checked</span>
+          <span class="chip">${c.duration_seconds}s</span>
+          ${c.blocked_by_robots_txt ? `<span class="chip">${c.blocked_by_robots_txt} blocked by robots.txt</span>` : ""}</div></div></div>
+      ${caveats}
+      <div class="toolbar"><button class="ghost" id="dl">Download JSON</button><button class="ghost" onclick="window.print()">Print / save PDF</button></div>
+    </section>
+    <h2>Five metrics</h2><div class="grid">${cards}</div>
+    <h2>What to do this week <span class="pill">${al.source === "llm" ? "written by AI" : "rule-based"}</span></h2>
+    ${al.note ? `<p class="muted small">${esc(al.note)}</p>` : ""}
+    <ol class="actions">${actions}</ol>
+    <p class="muted small" style="margin-top:20px">${a.caveats.filter(x => !x.startsWith("Partial")).map(esc).join(" ")}</p>`;
+  $("results").classList.remove("hidden");
+  $("dl").onclick = () => {
+    const blob = new Blob([JSON.stringify(a, null, 2)], {type: "application/json"});
+    const l = document.createElement("a"); l.href = URL.createObjectURL(blob);
+    l.download = `seo-audit-${new URL(a.final_url).host}.json`; l.click(); URL.revokeObjectURL(l.href);
+  };
+}
+
+let timer;
+function setBusy(on) {
+  $("go").disabled = on; $("loading").classList.toggle("hidden", !on);
+  clearInterval(timer);
+  if (on) { const t0 = Date.now(); $("elapsed").textContent = 0;
+    timer = setInterval(() => $("elapsed").textContent = Math.round((Date.now() - t0) / 1000), 500); }
+}
+function showError(msg) { $("error").textContent = msg; $("error").classList.remove("hidden"); }
+
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("error").classList.add("hidden"); $("results").classList.add("hidden");
+  const url = $("url").value.trim();
+  if (!url) { showError("Please enter a website URL, e.g. https://example.com"); $("url").focus(); return; }
+  setBusy(true);
+  const ctl = new AbortController(), kill = setTimeout(() => ctl.abort(), 150000);
+  try {
+    const r = await fetch("/api/audit", {method: "POST", headers: {"Content-Type": "application/json"}, signal: ctl.signal,
+      body: JSON.stringify({url, max_pages: +$("pages").value, use_llm: $("llm").checked})});
+    const data = await r.json();
+    if (!r.ok) showError(data.error?.message || "Something went wrong.");
+    else render(data);
+  } catch (err) {
+    showError(err.name === "AbortError" ? "The audit took too long. Try fewer pages." : "Could not reach the server.");
+  } finally { clearTimeout(kill); setBusy(false); }
+});
+</script>
+</body>
+</html>
