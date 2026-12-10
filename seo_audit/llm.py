@@ -17,7 +17,7 @@ import re
 
 import requests
 
-from .config import WEIGHTS, LLMConfig
+from .config import LLMConfig
 
 MAX_ACTIONS = 6
 EFFORTS = {"low", "medium", "high"}
