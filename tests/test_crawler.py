@@ -51,6 +51,13 @@ class CrawlerBehaviour(SiteCase):
         self.assertFalse(any("external.invalid" in l.url or l.url.startswith("mailto") for l in r.links.values()))
 
 
+    def test_oversized_page_is_not_reported_as_broken(self):
+        r = crawl(self.base + "/links-huge", test_cfg(max_body_bytes=2000))
+        huge = next(l for l in r.links.values() if l.url.endswith("/huge"))
+        self.assertTrue(huge.checked and not huge.broken)
+        self.assertFalse(any(p.url.endswith("/huge") for p in r.pages))
+
+
 class CrawlFailures(SiteCase):
     def code(self, url, cfg=None):
         with self.assertRaises(CrawlError) as cm:

@@ -46,6 +46,9 @@ def build_pages(base: str) -> dict:
                          body="<h1>Pricing</h1>"),
         "/no-head": page(canonical=base + "/no-head", head_extra=ORG, body="<h1>No head</h1>"),
         "/private/area": page(body="<h1>Private</h1>"),
+        # not linked from the home page, so it never changes the baseline numbers:
+        "/links-huge": page(body="<h1>Index</h1><a href='/huge'>big page</a>"),
+        "/huge": page(body="<h1>Huge</h1>" + "<p>filler text</p>" * 400),
     }
 
 

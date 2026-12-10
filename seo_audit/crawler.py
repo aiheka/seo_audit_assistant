@@ -167,6 +167,10 @@ def _crawl(start_url: str, cfg: AuditConfig, fetcher: Fetcher, started: float) -
         time.sleep(cfg.crawl_delay_s)
         res = fetcher.get(url)
         key = dedupe_key(url)
+        if res.error == "too_large":                     # page exists but is over the size cap: not broken
+            statuses[key] = (res.status, None)
+            result.notes.append(f"Skipped auditing an oversized page (over 2 MB): {url}")
+            continue
         if res.error:
             statuses[key] = (None, res.error)
             continue
