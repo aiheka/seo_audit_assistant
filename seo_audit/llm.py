@@ -23,26 +23,26 @@ MAX_ACTIONS = 6
 EFFORTS = {"low", "medium", "high"}
 
 ISSUE_TEXT = {
-    "title_missing": "pages have no title tag",
-    "title_too_short": "pages have a title under 30 characters",
-    "title_too_long": "pages have a title over 60 characters",
-    "meta_description_missing": "pages have no meta description",
-    "meta_description_too_short": "pages have a meta description under 70 characters",
-    "meta_description_too_long": "pages have a meta description over 160 characters",
-    "client_error_4xx": "internal links return a 4xx error",
-    "server_error_5xx": "internal links return a 5xx error",
-    "unreachable": "internal links could not be reached",
-    "h1_missing": "pages have no H1",
-    "h1_multiple": "pages have more than one H1",
-    "h1_empty": "pages have an empty H1",
-    "heading_level_skipped": "pages skip a heading level",
-    "no_structured_data": "pages have no JSON-LD structured data",
-    "invalid_json_ld": "pages have malformed JSON-LD",
-    "noindex": "pages are set to noindex",
-    "canonical_missing": "pages have no canonical tag",
-    "canonical_invalid": "pages have an empty canonical tag",
-    "canonical_other_domain": "pages canonicalise to another domain",
-    "canonical_multiple": "pages declare more than one canonical",
+    "title_missing": "pages with no title tag",
+    "title_too_short": "pages with a title under 30 characters",
+    "title_too_long": "pages with a title over 60 characters",
+    "meta_description_missing": "pages with no meta description",
+    "meta_description_too_short": "pages with a meta description under 70 characters",
+    "meta_description_too_long": "pages with a meta description over 160 characters",
+    "client_error_4xx": "internal links returning a 4xx error",
+    "server_error_5xx": "internal links returning a 5xx error",
+    "unreachable": "unreachable internal links",
+    "h1_missing": "pages with no H1",
+    "h1_multiple": "pages with more than one H1",
+    "h1_empty": "pages with an empty H1",
+    "heading_level_skipped": "pages skipping a heading level",
+    "no_structured_data": "pages with no JSON-LD structured data",
+    "invalid_json_ld": "pages with malformed JSON-LD",
+    "noindex": "pages set to noindex",
+    "canonical_missing": "pages with no canonical tag",
+    "canonical_invalid": "pages with an empty canonical tag",
+    "canonical_other_domain": "pages canonicalising to another domain",
+    "canonical_multiple": "pages declaring more than one canonical",
 }
 
 RULE_ACTIONS = {
@@ -81,7 +81,7 @@ def rule_based_actions(metrics: dict) -> list[dict]:
     actions = []
     for m in ranked[:MAX_ACTIONS]:
         action, why, effort = RULE_ACTIONS[m["key"]]
-        counts = ", ".join(f"{n} {ISSUE_TEXT.get(c, c)}" for c, n in m["issue_counts"].items())
+        counts = ", ".join(f"{ISSUE_TEXT.get(c, c)}: {n}" for c, n in m["issue_counts"].items())
         actions.append({"priority": len(actions) + 1, "metric": m["key"], "action": action,
                         "why": f"{why} Found: {counts}.", "effort": effort})
     return actions
